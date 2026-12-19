@@ -99,7 +99,9 @@ La calidad y el momento exacto en que se conoce cada dato determinan la validez 
 
 Bajo pérdida cuadrática, el error esperado de predicción fuera de muestra se descompone en tres términos:
 
-$$\mathbb{E}\left[(y - \hat{f}(x))^2\right] = \underbrace{\operatorname{Sesgo}[\hat{f}(x)]^2}_{\text{subajuste}} + \underbrace{\operatorname{Var}[\hat{f}(x)]}_{\text{sensibilidad a la muestra}} + \underbrace{\sigma^2}_{\text{ruido irreducible}}$$
+$$
+\mathbb{E}\left[(y - \hat{f}(x))^2\right] = \underbrace{\operatorname{Sesgo}[\hat{f}(x)]^2}_{\text{subajuste}} + \underbrace{\operatorname{Var}[\hat{f}(x)]}_{\text{sensibilidad a la muestra}} + \underbrace{\sigma^2}_{\text{ruido irreducible}}
+$$
 
 - **Sesgo alto (*underfitting*)**: el modelo es demasiado simple para capturar la señal relevante.
 - **Varianza alta (*overfitting*)**: el modelo memoriza el ruido de la muestra de entrenamiento —un riesgo especialmente agudo en finanzas por la baja relación señal-ruido.
