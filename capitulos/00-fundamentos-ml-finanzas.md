@@ -19,7 +19,7 @@ De manera general, el ML suele organizarse en tres grandes paradigmas {cite}`has
 | **Aprendizaje no supervisado** | A partir de datos sin etiquetas previas. | Descubrir estructuras ocultas, agrupaciones, factores comunes o anomalías. |
 | **Aprendizaje por refuerzo** | Mediante interacción secuencial con un entorno y señales de recompensa o penalización. | Aprender políticas óptimas de decisión a lo largo del tiempo. |
 
-```{mermaid}
+```mermaid
 flowchart LR
     D["Datos financieros"] --> M["Algoritmo de Machine Learning"]
     M --> P["Patrones aprendidos"]
