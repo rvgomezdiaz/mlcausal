@@ -1,0 +1,38 @@
+# See https://jupyterbook.org/v2 for documentation:
+version: 1
+
+project:
+  title: "Machine Learning Causal. Una visión para Finanzas."
+  short_title: "MLCausal"
+  description: "Guía práctica en español sobre Machine Learning Causal con enfoque en Finanzas."
+  github: https://github.com/rvgomezdiaz/mlcausal
+  bibliography:
+    - references.bib
+  authors:
+    - name: "Dr. Raúl Vladimir Gómez Díaz"
+      email: "raul.gomez@academicos.udg.mx"
+      corresponding: true
+      affiliations:
+        - udg
+  affiliations:
+    - id: udg
+      name: "Universidad de Guadalajara"
+  toc:
+    - file: index.md
+    - title: Fundamentos
+      children:
+        - file: capitulos/00-fundamentos-ml-finanzas.md
+        - file: capitulos/01-introduccion.md
+        - file: capitulos/02-fundamentos-causales.md
+    - title: Métodos y práctica
+      children:
+        - file: capitulos/03-metodos-ml-causal.md
+        - file: capitulos/04-ejemplo-practico.ipynb
+    - title: Referencias
+      children:
+        - file: apendices/glosario.md
+
+site:
+  template: book-theme
+  options:
+    folders: true

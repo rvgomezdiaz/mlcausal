@@ -1,0 +1,13 @@
+# Artefactos de Jupyter Book / MyST
+_build/
+_myst/
+
+# Entornos virtuales y caché de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Sistema operativo
+.DS_Store
