@@ -23,7 +23,7 @@ Diferencia entre predicción y causalidad, marco de resultados potenciales, esti
 
 ## Estructura del libro
 
-0. **Fundamentos de Machine Learning en Finanzas**: ciclo de proyecto, datos financieros, sesgo-varianza, validación temporal (purga y embargo), *backtesting*, riesgo de modelo y reproducibilidad.
+0. **Fundamentos de Machine Learning en Finanzas**: qué es el ML, cómo se usa en finanzas, por qué transforma el campo y ejemplos reales de aplicación.
 1. **Introducción**: por qué los modelos predictivos estándar fallan ante preguntas causales y cuándo conviene usar ML causal.
 2. **Fundamentos causales**: resultados potenciales, supuestos de identificación y grafos acíclicos dirigidos.
 3. **Métodos de ML causal**: panorama de estimadores modernos para efectos promedio y heterogéneos.

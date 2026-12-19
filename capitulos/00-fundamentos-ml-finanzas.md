@@ -5,163 +5,112 @@ short_title: "0. Fundamentos de ML en Finanzas"
 
 # Capítulo 0. Fundamentos de Machine Learning en Finanzas
 
-## Conocimientos previos
+## ¿Qué es el Machine Learning?
 
-- **Indispensables**: probabilidad, estadística inferencial, regresión lineal y Python básico.
-- **Recomendables**: Git y teoría financiera introductoria.
-- **Se desarrollan aquí**: flujo de trabajo de *machine learning* (ML) en finanzas y criterios de validación.
+El **Machine Learning** (ML, o aprendizaje automático) es una rama de la inteligencia artificial dedicada al desarrollo de algoritmos capaces de **aprender patrones directamente a partir de los datos**, sin necesidad de programar manualmente cada regla de decisión {cite}`hastie2009elements`. En lugar de especificar de antemano una fórmula rígida para resolver un problema, un modelo de ML analiza ejemplos históricos, identifica relaciones subyacentes y utiliza ese conocimiento para realizar estimaciones, clasificaciones o decisiones ante información nueva.
 
----
+En contraste con la programación tradicional —donde el analista define reglas y obtiene resultados a partir de los datos—, en el aprendizaje automático se proporcionan datos y ejemplos de resultados (o estructura) para que el algoritmo descubra el modelo matemático que mejor los vincula.
 
-## Introducción
+De manera general, el ML suele organizarse en tres grandes paradigmas {cite}`hastie2009elements,sutton2018reinforcement`:
 
-El objetivo de este capítulo es mostrar **por qué aplicar *machine learning* en finanzas es distinto** de hacerlo en dominios clásicos como visión por computadora, procesamiento de lenguaje natural o predicción de demanda industrial. Los algoritmos pueden ser los mismos, pero las propiedades de los datos financieros, el entorno estratégico y el costo de los errores exigen una disciplina metodológica específica {cite}`lopezdeprado2018advances,dixon2020machine,kelly2023financial`.
-
-### Tipos de preguntas: describir, predecir y causar
-
-Antes de elegir un algoritmo, conviene distinguir qué tipo de pregunta estamos respondiendo:
-
-| Tipo de pregunta | Qué busca responder | Ejemplo en finanzas |
+| Paradigma | Cómo aprende | Objetivo principal |
 | :--- | :--- | :--- |
-| **Describir** | ¿Cómo se comporta o estructura la información histórica? | Agrupar emisoras por perfil de riesgo o identificar regímenes de volatilidad. |
-| **Predecir** | ¿Qué valor probable tomará una variable bajo las condiciones actuales? | Estimar la probabilidad de incumplimiento (*default*) o el rendimiento esperado de un activo. |
-| **Causar** | ¿Cómo cambiaría el resultado si intervenimos o modificamos una política? | Medir el efecto de subir una tasa de interés o cambiar un umbral de aprobación crediticia. |
-
-Confundir estos niveles es una fuente frecuente de errores: un modelo excelente para **predecir** morosidad no indica por sí solo cuál es el impacto **causal** de modificar un límite de crédito.
-
-### Particularidades de los datos financieros
-
-Los datos financieros difieren de los conjuntos de datos *i.i.d.* (independientes e idénticamente distribuidos) que asume la teoría básica de ML:
-
-- **Baja señal frente a ruido**: en mercados relativamente eficientes, la mayor parte de la variación de los rendimientos de corto plazo es impredecible; un $R^2$ fuera de muestra pequeño (pero estable) puede tener valor económico real.
-- **No estacionariedad**: las distribuciones, correlaciones y relaciones entre variables cambian con el tiempo debido a variaciones macroeconómicas, regulatorias y tecnológicas (cambios de régimen).
-- **Colas pesadas (*fat tails*)**: los eventos extremos (crisis, *shocks* de liquidez, saltos de precios) ocurren con mucha mayor frecuencia de lo que predice una distribución normal.
-- **Desbalance de clases**: eventos críticos como incumplimientos crediticios, fraudes o caídas severas representan una fracción muy pequeña de las observaciones.
-
-### Un ejemplo de resultado engañoso por mala validación
-
-Supongamos que se entrena un clasificador para predecir si el rendimiento semanal de una acción será positivo usando indicadores técnicos y financieros calculados con datos diarios, y se evalúa con validación cruzada aleatoria (*k-fold* estándar) sobre 10 años de historia.
-
-- El modelo reporta una precisión fuera de muestra de **72 %** y una estrategia simulada con razón de Sharpe cercana a **2.5**.
-- ¿Por qué es engañoso? Porque la validación aleatoria mezcla observaciones del futuro en el conjunto de entrenamiento y no respeta el **solapamiento** entre etiquetas semanales construidas en días consecutivos. En producción, el modelo no solo falla en mantener ese desempeño: en la práctica suele perder dinero una vez descontados los costos de transacción.
-
-:::{warning}
-En series financieras, un desempeño fuera de muestra «demasiado bueno» casi siempre apunta primero a **fuga de información (*data leakage*)**, sesgo de supervivencia o sobreajuste en la selección de estrategias, antes que a un descubrimiento genuino de alfa.
-:::
-
-### Mapa del libro
-
-- **Capítulo 0 (este capítulo)**: bases de flujo de trabajo, datos financieros, validación temporal, *backtesting*, gobierno y reproducibilidad.
-- **Capítulo 1 — Introducción**: transición formal de la predicción hacia la inferencia causal.
-- **Capítulo 2 — Fundamentos causales**: resultados potenciales, estimandos (`ATE`, `ATT`, `CATE`), supuestos de identificación y diagramas causales (DAGs).
-- **Capítulo 3 — Métodos de ML causal**: *meta-learners* (`S-`, `T-`, `X-learner`) y *Double/Debiased Machine Learning* (DML).
-- **Capítulo 4 — Ejemplo práctico**: simulación reproducible en Python comparando un estimador ingenuo, un *T-learner* y DML.
-- **Apéndice — Glosario**: definiciones y notación clave.
-
----
-
-## Temario
-
-### 1. Ciclo de un proyecto
-
-Un proyecto de ML en finanzas no termina cuando se obtiene una buena métrica en un notebook; debe pensarse como un ciclo continuo:
+| **Aprendizaje supervisado** | A partir de ejemplos etiquetados (entradas y resultados conocidos). | Predecir valores continuos (regresión) o asignar categorías (clasificación). |
+| **Aprendizaje no supervisado** | A partir de datos sin etiquetas previas. | Descubrir estructuras ocultas, agrupaciones, factores comunes o anomalías. |
+| **Aprendizaje por refuerzo** | Mediante interacción secuencial con un entorno y señales de recompensa o penalización. | Aprender políticas óptimas de decisión a lo largo del tiempo. |
 
 ```{mermaid}
 flowchart LR
-    A["1. Problema"] --> B["2. Datos"]
-    B --> C["3. Modelo"]
-    C --> D["4. Evaluación"]
-    D --> E["5. Decisión"]
-    E --> F["6. Monitoreo"]
-    F -.->|"Deriva o cambios de régimen"| A
+    D["Datos financieros"] --> M["Algoritmo de Machine Learning"]
+    M --> P["Patrones aprendidos"]
+    P --> R["Predicciones, clasificaciones y decisiones"]
 ```
-
-1. **Problema**: traducir el objetivo económico o financiero en una variable objetivo, un horizonte temporal y una métrica alineada con la decisión.
-2. **Datos**: recolectar, limpiar, alinear marcas de tiempo y verificar disponibilidad real (*point-in-time*).
-3. **Modelo**: iniciar con una referencia simple (*baseline*, p. ej., regresión lineal o regularizada) antes de escalar a modelos más complejos {cite}`kelly2023financial`.
-4. **Evaluación**: medir desempeño estadístico y económico fuera de muestra respetando la estructura temporal.
-5. **Decisión**: convertir predicciones en acciones (asignación de portafolio, fijación de precios, aprobación o rechazo) considerando restricciones, liquidez y apetito de riesgo.
-6. **Monitoreo**: vigilar la estabilidad de las distribuciones de entrada (*data drift*), la degradación del desempeño y posibles cambios estructurales para recalibrar o retirar el modelo.
-
-### 2. Datos financieros
-
-La calidad y el momento exacto en que se conoce cada dato determinan la validez de cualquier modelo financiero:
-
-- **Fuentes**: datos de mercado (precios, volumen, libro de órdenes), estados financieros y fundamentales, indicadores macroeconómicos, registros internos (crédito, transacciones) y datos alternativos (texto, noticias, sentimiento).
-- **Frecuencias**: desde milisegundos (alta frecuencia) hasta diaria, semanal, mensual o trimestral; mezclar frecuencias exige cuidado para no introducir anticipación (*look-ahead*).
-- **Revisiones y disponibilidad en tiempo real (*point-in-time*)**: muchas cifras macroeconómicas y contables se publican con rezago y se revisan posteriormente. Un modelo entrenado con datos revisados en lugar de los disponibles en la fecha histórica de decisión sobreestimará su desempeño real.
-- **Sesgos comunes**:
-  - *Sesgo de supervivencia*: excluir empresas quebradas, fusionadas o deslistadas.
-  - *Sesgo de selección*: restringir el universo de estudio a activos que ganaron notoriedad posteriormente.
-  - *Sesgo de anticipación (look-ahead bias)*: usar en el instante $t$ información que solo se conoció en $t + k$.
-
-### 3. Sesgo y varianza, sobreajuste y función de pérdida
-
-Bajo pérdida cuadrática, el error esperado de predicción fuera de muestra se descompone en tres términos:
-
-$$
-\mathbb{E}\left[(y - \hat{f}(x))^2\right] = \underbrace{\operatorname{Sesgo}[\hat{f}(x)]^2}_{\text{subajuste}} + \underbrace{\operatorname{Var}[\hat{f}(x)]}_{\text{sensibilidad a la muestra}} + \underbrace{\sigma^2}_{\text{ruido irreducible}}
-$$
-
-- **Sesgo alto (*underfitting*)**: el modelo es demasiado simple para capturar la señal relevante.
-- **Varianza alta (*overfitting*)**: el modelo memoriza el ruido de la muestra de entrenamiento —un riesgo especialmente agudo en finanzas por la baja relación señal-ruido.
-- **Función de pérdida**: debe reflejar el costo asimétrico de las decisiones financieras. Por ejemplo, el error cuadrático medio (`MSE`) penaliza por igual sobreestimar y subestimar, mientras que en riesgo de crédito un falso negativo (aprobar a quien incumple) suele costar mucho más que un falso positivo (rechazar a un buen pagador).
-
-### 4. Validación
-
-En datos financieros con dependencia temporal, la partición aleatoria clásica no es válida. El diseño de validación debe imitar fielmente cómo operará el modelo en el futuro {cite}`lopezdeprado2018advances`.
-
-- **Entrenamiento, validación y prueba**:
-  - *Entrenamiento*: ajusta los parámetros internos del modelo.
-  - *Validación*: selecciona hiperparámetros, características y arquitectura.
-  - *Prueba (hold-out final)*: se consulta **una sola vez** al final para reportar el desempeño esperado; reutilizarla la convierte en validación.
-- **Validación temporal (*walk-forward* / ventanas expansivas o móviles)**: el entrenamiento siempre precede temporalmente a la validación.
-- **Purga y embargo** {cite}`lopezdeprado2018advances`:
-  - *Purga (purging)*: elimina del entrenamiento aquellas observaciones cuyo horizonte de etiqueta se solapa con el intervalo de prueba.
-  - *Embargo*: descarta un margen de observaciones inmediatamente posterior al periodo de prueba para evitar fuga por autocorrelación serial en los predictores.
-
-```{mermaid}
-flowchart LR
-    T1["Entrenamiento pasado"] --> P1["Purga"]
-    P1 --> V["Conjunto de prueba"]
-    V --> E["Embargo"]
-    E --> T2["Entrenamiento futuro (solo CV purgada)"]
-```
-
-- **Fuga de información (*data leakage*)**: ocurre no solo al mezclar fechas, sino también al ajustar transformaciones globales (escalado, imputación, PCA o selección de variables) **antes** de dividir los datos. Todo preprocesamiento debe integrarse dentro de un *pipeline* ajustado únicamente con la muestra de entrenamiento.
-
-### 5. Backtesting y pruebas múltiples
-
-Un *backtest* simula cómo habría funcionado una regla de decisión o estrategia de inversión usando información histórica, pero **un buen *backtest* es una condición necesaria, no suficiente**, para aprobar una estrategia {cite}`lopezdeprado2018advances`.
-
-- **Costos de transacción y fricciones**: comisiones, *bid-ask spread*, deslizamiento (*slippage*), impacto de mercado, costos de financiamiento y restricciones de venta en corto o liquidez pueden anular completamente los rendimientos brutos de modelos con alta rotación.
-- **Sobreajuste de estrategias y pruebas múltiples**: si se prueban cientos de combinaciones de variables, hiperparámetros o reglas, es estadísticamente probable encontrar una que luzca excepcional por puro azar (*p-hacking*). Por ello conviene:
-  - Registrar cuántas pruebas o variantes se exploraron.
-  - Usar métricas ajustadas por selección múltiple (como el *Deflated Sharpe Ratio* o la probabilidad de sobreajuste de *backtest*) {cite}`lopezdeprado2018advances`.
-  - Contrastar el desempeño con fundamentos económicos y pruebas de sensibilidad.
-
-### 6. Interpretabilidad, equidad, privacidad y riesgo de modelo
-
-En entornos regulados como banca, seguros y gestión de activos, el desempeño predictivo no basta por sí solo:
-
-- **Interpretabilidad**: comprender qué variables impulsan las decisiones mediante coeficientes, importancia de variables, gráficos de dependencia parcial o valores SHAP permite detectar relaciones espurias y explicar resultados a comités y reguladores.
-- **Equidad (*fairness*)**: en otorgamiento de crédito, seguros o cobranza, es necesario evaluar si el modelo reproduce sesgos históricos o genera impactos desproporcionados sobre grupos protegidos.
-- **Privacidad**: proteger datos personales y financieros mediante anonimización, minimización de datos, controles de acceso y cumplimiento normativo.
-- **Riesgo de modelo**: reconocer la posibilidad de pérdidas financieras, legales o reputacionales derivadas de errores en el diseño, los datos, la implementación o el uso fuera de alcance del modelo. Esto requiere documentación formal, validación independiente, límites operativos y planes de contingencia.
-
-### 7. Reproducibilidad
-
-Un análisis financiero riguroso debe poder reconstruirse exactamente en otra máquina o meses después de haber sido presentado:
-
-- **Entornos controlados**: aislar dependencias con entornos virtuales (`venv`, `conda` o `uv`) y registrar versiones exactas en archivos como `requirements.txt`, `pyproject.toml` o `environment.yml`.
-- **Semillas aleatorias**: fijar explícitamente la semilla (`seed` / `random_state`) en simulaciones, particiones de datos y algoritmos estocásticos.
-- **Versiones de datos**: conservar identificadores, fechas de extracción y sumas de verificación (*hashes*) para saber con precisión qué corte histórico generó cada resultado.
-- **Git y GitHub**: versionar código, notebooks limpios, configuración del libro y flujos de integración continua (como GitHub Actions), documentando cambios mediante *commits* claros y revisiones de código.
 
 ---
 
-## Referencias base
+## ¿Cómo se usa el Machine Learning en las finanzas?
 
-- López de Prado, M. (2018). *Advances in Financial Machine Learning*. John Wiley & Sons {cite}`lopezdeprado2018advances`.
-- Dixon, M. F., Halperin, I., & Bilokon, P. (2020). *Machine Learning in Finance: From Theory to Practice*. Springer {cite}`dixon2020machine`.
-- Kelly, B. T., & Xiu, D. (2023). Financial Machine Learning. *Foundations and Trends in Finance*, 13(3–4), 205–363 {cite}`kelly2023financial`.
+Las finanzas generan y consumen volúmenes masivos de información: precios de mercado, libros de órdenes, estados financieros, historiales de pagos, transacciones electrónicas, reportes regulatorios, noticias e indicadores macroeconómicos. El ML se utiliza en el sector financiero aprovechando esa riqueza de datos de distintas formas {cite}`lopezdeprado2018advances,dixon2020machine,kelly2023financial`:
+
+1. **Captura de relaciones no lineales y de alta dimensión**: los mercados y el comportamiento de clientes e instituciones rara vez responden a ecuaciones lineales simples. Métodos como bosques aleatorios, *gradient boosting* y redes neuronales modelan interacciones complejas entre decenas o cientos de variables simultáneamente {cite}`gu2020empirical`.
+2. **Integración de datos estructurados y no estructurados**: además de tablas numéricas y series de tiempo, el ML procesa texto (noticias, informes anuales, llamadas de resultados, comunicados de bancos centrales), redes de relaciones y patrones transaccionales {cite}`loughran2011liability,gentzkow2019text`.
+3. **Automatización y operación a gran escala**: permite evaluar miles de activos, solicitudes de crédito o millones de operaciones de pago en milisegundos, algo imposible con análisis exclusivamente manual {cite}`khandani2010consumer,ngai2011application`.
+4. **Estimación de riesgos y probabilidades**: transforma datos históricos en estimaciones dinámicas de volatilidad, probabilidad de incumplimiento, severidad de pérdida y riesgo de fraude {cite}`khandani2010consumer,wuthrich2023statistical`.
+5. **Toma de decisiones secuenciales**: mediante aprendizaje por refuerzo y optimización basada en datos, apoya decisiones dinámicas como ejecución de órdenes, rebalanceo de carteras o cobertura de posiciones {cite}`sutton2018reinforcement,dixon2020machine,buehler2019deep`.
+
+---
+
+## ¿Por qué es importante revolucionar las finanzas con Machine Learning?
+
+Durante décadas, buena parte de la teoría y la práctica financiera se ha apoyado en modelos lineales, supuestos de normalidad y relaciones estables entre pocas variables. Aunque estos modelos aportaron bases fundamentales y siguen siendo útiles como referencia, **la complejidad real de los sistemas financieros contemporáneos los ha rebasado**.
+
+Revolucionar las finanzas mediante Machine Learning resulta clave por varias razones:
+
+- **Superar los supuestos simplistas**: los mercados reales exhiben cambios de régimen, interdependencias no lineales, asimetrías y eventos extremos. El ML permite descubrir relaciones que los enfoques clásicos pasan por alto, ampliando la frontera de lo que es posible modelar {cite}`gu2020empirical,kelly2023financial`.
+- **Mejor asignación del capital y del riesgo**: pronósticos más precisos y modelos de riesgo más sensibles permiten asignar créditos, fijar precios y construir portafolios de forma más eficiente, reduciendo pérdidas inesperadas y mejorando el rendimiento ajustado por riesgo {cite}`khandani2010consumer,lopezdeprado2016building`.
+- **Resiliencia frente a fraude y crisis**: la capacidad de detectar patrones inusuales en tiempo real fortalece la estabilidad operativa de bancos, aseguradoras, fondos y plataformas de pago {cite}`ngai2011application`.
+- **Mayor inclusión financiera**: al incorporar fuentes alternativas de información y detectar patrones más finos de capacidad de pago, el ML facilita evaluar a personas y pequeñas empresas que carecen de historial crediticio tradicional {cite}`berg2020rise`.
+- **Transformación de la investigación y la práctica profesional**: incorporar ML cambia la manera en que se formulan hipótesis, se prueban teorías económicas y se toman decisiones institucionales, impulsando un salto desde el análisis descriptivo y estático hacia sistemas adaptativos basados en evidencia {cite}`lopezdeprado2018advances,kelly2023financial`.
+
+En síntesis, el ML no busca únicamente «automatizar lo que ya se hacía más rápido», sino **replantear las herramientas con las que comprendemos, medimos y gestionamos el riesgo y el valor en las finanzas**.
+
+---
+
+## Ejemplos de aplicaciones de Machine Learning en finanzas
+
+El uso de Machine Learning en finanzas ha pasado de la exploración académica a aplicaciones operativas en bancos, fondos de inversión, aseguradoras, fintechs y organismos reguladores. A continuación se describen con mayor detalle algunas de las áreas donde esta transformación es más visible.
+
+### Valuación empírica de activos y predicción de rendimientos
+
+En la investigación y en la gestión cuantitativa de inversiones, el ML se utiliza para estimar rendimientos esperados y primas de riesgo combinando decenas o cientos de características de empresas (tamaño, valoración, rentabilidad, impulso, liquidez) con variables macroeconómicas. Mientras que los modelos factoriales tradicionales suelen imponer relaciones lineales entre unas cuantas variables, algoritmos como la regresión penalizada (*LASSO*, *Ridge*, *Elastic Net*), los árboles de decisión, *gradient boosting* y las redes neuronales permiten capturar efectos no lineales e interacciones complejas entre características de las firmas y condiciones agregadas de la economía. En la práctica, estos modelos producen pronósticos más precisos que las especificaciones lineales clásicas y ayudan a identificar qué factores y regímenes explican realmente la variación de los rendimientos entre activos {cite}`gu2020empirical,kelly2023financial`.
+
+### Riesgo de crédito y *credit scoring*
+
+Las instituciones bancarias y las fintechs emplean modelos supervisados —principalmente árboles potenciados (*gradient boosting*), bosques aleatorios y redes neuronales— para estimar probabilidades de incumplimiento, anticipar deterioros en carteras y fijar límites de crédito o tasas de interés ajustadas al riesgo. En lugar de depender únicamente de reglas rígidas o puntuaciones estáticas de buró, estos sistemas integran historiales de pago, saldos, frecuencia y tipo de consumo, estacionalidad de ingresos y cambios recientes en el comportamiento financiero del solicitante {cite}`khandani2010consumer`. En segmentos con poca o nula historia crediticia formal, también se han incorporado variables alternativas y huellas digitales simples (por ejemplo, patrones de uso de dispositivos o canales digitales), lo que permite ampliar la evaluación de solvencia y mejorar la inclusión financiera sin sacrificar disciplina de riesgo {cite}`berg2020rise`.
+
+### Detección de fraude y prevención de lavado de dinero (PLD/AML)
+
+En pagos con tarjeta, banca digital y transferencias internacionales, millones de operaciones deben verificarse en fracciones de segundo. Los enfoques basados en reglas manuales generan demasiadas falsas alarmas y suelen quedarse atrás frente a esquemas nuevos de fraude. Actualmente se combinan clasificadores supervisados entrenados con fraudes confirmados, modelos no supervisados de detección de anomalías (capaces de señalar comportamientos atípicos respecto al perfil habitual de cada usuario) y análisis sobre grafos que revelan redes de cuentas vinculadas, transferencias circulares o fraccionamiento de montos (*structuring*). Esta combinación permite bloquear operaciones sospechosas en tiempo real y priorizar con mayor eficacia las alertas que revisan los equipos de cumplimiento {cite}`ngai2011application`.
+
+### Gestión de portafolios y *trading* algorítmico
+
+En la construcción y ejecución de carteras, el ML se aplica en varias etapas del proceso de inversión. Para la generación de señales, combina información de precios, volúmenes, libro de órdenes y datos fundamentales con el fin de detectar patrones de oferta, demanda y liquidez. Para la asignación de activos, técnicas de aprendizaje no supervisado y agrupamiento jerárquico —como *Hierarchical Risk Parity*— permiten organizar los activos según su estructura de correlación y construir portafolios diversificados menos sensibles a errores de estimación e inversión de matrices de covarianza {cite}`lopezdeprado2016building,lopezdeprado2018advances`. En la etapa de ejecución, algoritmos de aprendizaje por refuerzo aprenden cómo dividir y programar órdenes grandes en el mercado para minimizar costos de transacción y el impacto sobre el precio {cite}`dixon2020machine`.
+
+### Procesamiento de lenguaje natural (NLP) financiero
+
+Una parte sustancial de la información relevante para los mercados no viene en tablas numéricas, sino en texto: reportes anuales y trimestrales (*10-K* y *10-Q*), comunicados de prensa, transcripciones de conferencias de resultados, minutas de bancos centrales y notas regulatorias. Mediante diccionarios especializados para lenguaje financiero, representaciones vectoriales y modelos de lenguaje, hoy es posible transformar grandes volúmenes de documentos en indicadores cuantitativos de sentimiento, tono directivo, incertidumbre económica, menciones de riesgos específicos (liquidez, litigios, cadenas de suministro) y orientación de la política monetaria {cite}`loughran2011liability,gentzkow2019text`. Estas señales textuales alimentan tanto estrategias de inversión como sistemas de monitoreo de riesgo crediticio y reputacional.
+
+### Derivados y gestión de riesgo de mercado
+
+En mesas de derivados y áreas de tesorería, el ML apoya tanto la valuación computacional como la cobertura dinámica. Cuando los modelos clásicos de valoración resultan lentos o exigen simulaciones numéricas costosas, las redes neuronales se entrenan como aproximadores rápidos para recalibrar precios y sensibilidades (*griegas*) o reconstruir superficies de volatilidad implícita. Más allá de la valuación, el enfoque de *deep hedging* utiliza redes neuronales y optimización estocástica para aprender directamente estrategias de cobertura en mercados incompletos con costos de transacción, restricciones de liquidez y dinámicas reales de precios, superando el marco idealizado sin fricciones de Black-Scholes {cite}`buehler2019deep,dixon2020machine`.
+
+### Seguros (*InsurTech*) y personalización de servicios financieros
+
+En el sector asegurador, el aprendizaje estadístico y el ML se utilizan para modelar con mayor granularidad la frecuencia y severidad de siniestros, fijar primas diferenciadas, estimar reservas técnicas y detectar reclamaciones fraudulentas combinando datos de pólizas con información contextual o telemática {cite}`wuthrich2023statistical,ngai2011application`. De forma paralela, bancos, administradoras de activos y aseguradoras emplean modelos predictivos para estimar la probabilidad de abandono de clientes (*churn*), predecir necesidades futuras de liquidez o inversión y personalizar la oferta de productos, canales de atención y alertas financieras para cada perfil individual.
+
+---
+
+## Referencias
+
+### Fundamentos de Machine Learning
+
+- Hastie, T., Tibshirani, R., & Friedman, J. (2009). *The Elements of Statistical Learning: Data Mining, Inference, and Prediction* (2nd ed.). Springer. <https://doi.org/10.1007/978-0-387-84858-7> {cite}`hastie2009elements`
+- Sutton, R. S., & Barto, A. G. (2018). *Reinforcement Learning: An Introduction* (2nd ed.). The MIT Press. {cite}`sutton2018reinforcement`
+
+### Machine Learning en finanzas
+
+- Dixon, M. F., Halperin, I., & Bilokon, P. (2020). *Machine Learning in Finance: From Theory to Practice*. Springer. {cite}`dixon2020machine`
+- Kelly, B. T., & Xiu, D. (2023). Financial Machine Learning. *Foundations and Trends in Finance*, 13(3–4), 205–363. {cite}`kelly2023financial`
+- López de Prado, M. (2018). *Advances in Financial Machine Learning*. John Wiley & Sons. {cite}`lopezdeprado2018advances`
+
+### Aplicaciones financieras
+
+- Berg, T., Burg, V., Gombović, A., & Puri, M. (2020). On the Rise of FinTechs: Credit Scoring Using Digital Footprints. *The Review of Financial Studies*, 33(7), 2845–2897. <https://doi.org/10.1093/rfs/hhz099> {cite}`berg2020rise`
+- Buehler, H., Gonon, L., Teichmann, J., & Wood, B. (2019). Deep hedging. *Quantitative Finance*, 19(8), 1271–1291. <https://doi.org/10.1080/14697688.2019.1571683> {cite}`buehler2019deep`
+- Gentzkow, M., Kelly, B., & Taddy, M. (2019). Text as Data. *Journal of Economic Literature*, 57(3), 535–574. <https://doi.org/10.1257/jel.20181020> {cite}`gentzkow2019text`
+- Gu, S., Kelly, B., & Xiu, D. (2020). Empirical Asset Pricing via Machine Learning. *The Review of Financial Studies*, 33(5), 2223–2273. <https://doi.org/10.1093/rfs/hhaa009> {cite}`gu2020empirical`
+- Khandani, A. E., Kim, A. J., & Lo, A. W. (2010). Consumer credit-risk models via machine-learning algorithms. *Journal of Banking & Finance*, 34(11), 2767–2787. <https://doi.org/10.1016/j.jbankfin.2010.06.001> {cite}`khandani2010consumer`
+- López de Prado, M. (2016). Building Diversified Portfolios that Outperform Out-of-Sample. *The Journal of Portfolio Management*, 42(4), 59–69. <https://doi.org/10.3905/jpm.2016.42.4.059> {cite}`lopezdeprado2016building`
+- Loughran, T., & McDonald, B. (2011). When Is a Liability Not a Liability? Textual Analysis, Dictionaries, and 10-Ks. *The Journal of Finance*, 66(1), 35–65. <https://doi.org/10.1111/j.1540-6261.2010.01625.x> {cite}`loughran2011liability`
+- Ngai, E. W. T., Hu, Y., Wong, Y. H., Chen, Y., & Sun, X. (2011). The application of data mining techniques in financial fraud detection: A classification framework and an academic review of literature. *Decision Support Systems*, 50(3), 559–569. <https://doi.org/10.1016/j.dss.2010.08.006> {cite}`ngai2011application`
+- Wüthrich, M. V., & Merz, M. (2023). *Statistical Foundations of Actuarial Learning and its Applications*. Springer. <https://doi.org/10.1007/978-3-031-12409-9> {cite}`wuthrich2023statistical`
