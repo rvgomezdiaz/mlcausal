@@ -11,7 +11,7 @@ La diferencia con la práctica econométrica tradicional es de énfasis más que
 
 Los problemas de ML suelen agruparse en tres paradigmas:
 
-- **Aprendizaje supervisado.** Se dispone de una variable objetivo observada y se aprende a predecirla a partir de otras variables. Si la variable es continua (el rendimiento de un activo) se habla de regresión; si es una categoría (incumplimiento o no) se habla de clasificación.
+- **Aprendizaje supervisado.** Se dispone de una variable objetivo observada y se aprende a predecirla a partir de otras variables. Si la variable es continua (el rendimiento de un activo) se habla de regre sión; si es una categoría (incumplimiento o no) se habla de clasificación.
 - **Aprendizaje no supervisado.** No hay variable objetivo; se busca estructura en los datos, como grupos de clientes parecidos o pocos factores que resumen muchas series.
 - **Aprendizaje por refuerzo.** Un agente aprende una política de decisiones mediante la interacción con un entorno, maximizando una recompensa acumulada.
 
@@ -162,6 +162,7 @@ Varian, H. R. (2014). Big data: New tricks for econometrics. *Journal of Economi
 
 Welch, I. y Goyal, A. (2008). A comprehensive look at the empirical performance of equity premium prediction. *The Review of Financial Studies, 21*(4), 1455–1508.
 
-:::{note} Declaración de asistencia de IA
+```{admonition} Declaración de asistencia de IA
+:class: note
 Este libro y su repositorio son elaborados con **asistencia de inteligencia artificial**, bajo la autoría, dirección académica, revisión y responsabilidad del Dr. Raúl Vladimir Gómez Díaz (Universidad de Guadalajara).
-:::
+```
