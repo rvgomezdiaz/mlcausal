@@ -1,5 +1,3 @@
-<!-- Ruta en el repositorio: prefacio.md -->
-
 (prefacio)=
 # Prefacio
 
