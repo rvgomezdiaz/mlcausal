@@ -4,7 +4,7 @@ version: 1
 project:
   title: "Machine Learning Causal. Una visión para Finanzas."
   short_title: "MLCausal"
-  description: "Guía práctica en español sobre Machine Learning Causal con enfoque en Finanzas."
+  description: "Guía práctica en español sobre Machine Learning Causal con enfoque en Finanzas. Autoría del Dr. Raúl Vladimir Gómez Díaz (Universidad de Guadalajara). Repositorio desarrollado con asistencia de IA."
   github: https://github.com/rvgomezdiaz/mlcausal
   bibliography:
     - references.bib
@@ -19,18 +19,53 @@ project:
       name: "Universidad de Guadalajara"
   toc:
     - file: index.md
-    - title: Fundamentos
+    - title: Material preliminar
       children:
-        - file: capitulos/00-fundamentos-ml-finanzas.md
-        - file: capitulos/01-introduccion.md
-        - file: capitulos/02-fundamentos-causales.md
-    - title: Métodos y práctica
+        - file: preliminar/prefacio.md
+        - file: preliminar/como-usar-este-libro.md
+        - file: preliminar/datos-y-software.md
+    - file: introduccion.md
+    - title: Parte I. Fundamentos de probabilidad y estadística
       children:
-        - file: capitulos/03-metodos-ml-causal.md
-        - file: capitulos/04-ejemplo-practico.ipynb
-    - title: Referencias
+        - file: parte-1/cap-01-probabilidad-bayes.md
+        - file: parte-1/cap-02-variables-aleatorias-lgn-tcl-monte-carlo.md
+        - file: parte-1/cap-03-estimacion-inferencia-hipotesis.md
+        - file: parte-1/cap-04-regresion-lineal.md
+        - file: parte-1/cap-05-aplicacion-financiera-1.ipynb
+    - title: Parte II. Inferencia causal clásica
       children:
-        - file: apendices/glosario.md
+        - file: parte-2/cap-06-resultados-potenciales.md
+        - file: parte-2/cap-07-experimentos-aleatorios-ab.md
+        - file: parte-2/cap-08-estudios-observacionales.md
+        - file: parte-2/cap-09-graficas-causales-dag.md
+        - file: parte-2/cap-10-catalogo-de-sesgos.md
+        - file: parte-2/cap-11-ipw-y-estandarizacion.md
+        - file: parte-2/cap-12-regresion-resultado-propension.md
+        - file: parte-2/cap-13-variables-instrumentales.md
+        - file: parte-2/cap-14-regresion-discontinua.md
+        - file: parte-2/cap-15-diferencias-en-diferencias.md
+        - file: parte-2/cap-16-control-sintetico-ensayo-objetivo.md
+        - file: parte-2/cap-17-aplicacion-financiera-2.ipynb
+    - title: Parte III. Machine Learning causal
+      children:
+        - file: parte-3/cap-18-prediccion-a-causalidad.md
+        - file: parte-3/cap-19-ml-no-lineal-alta-dimension.md
+        - file: parte-3/cap-20-ortogonalidad-neyman-dml.md
+        - file: parte-3/cap-21-efectos-heterogeneos-meta-learners.md
+        - file: parte-3/cap-22-bosques-causales-validacion-cate.md
+        - file: parte-3/cap-23-politicas-personalizadas-extensiones-limites.md
+        - file: parte-3/cap-24-aplicacion-financiera-3.ipynb
+    - title: Parte IV. Práctica
+      children:
+        - file: parte-4/cap-25-disenar-estudio-causal-finanzas.md
+    - title: Apéndices
+      children:
+        - file: apendices/a-notacion.md
+        - file: apendices/b-entorno-python.md
+        - file: apendices/c-descripcion-datos.md
+        - file: apendices/d-glosario.md
+        - file: apendices/e-soluciones-ejercicios.md
+        - file: apendices/f-lecturas-opcionales.md
 
 site:
   template: book-theme

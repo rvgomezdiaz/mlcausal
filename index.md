@@ -3,33 +3,20 @@ title: Machine Learning Causal
 subtitle: Una visión para Finanzas
 ---
 
-Bienvenido a **Machine Learning Causal. Una visión para Finanzas.**, un libro interactivo en español dedicado a la intersección entre el *aprendizaje automático* (*machine learning*) y la *inferencia causal* aplicados a problemas financieros.
+**Autor:** Dr. Raúl Vladimir Gómez Díaz — Universidad de Guadalajara (`raul.gomez@academicos.udg.mx`)
 
-El objetivo de este libro es combinar rigor conceptual con código reproducible en Python para responder preguntas de la forma: **«¿qué pasaría si intervenimos?»** en lugar de limitarnos a predecir qué ocurrirá bajo las condiciones actuales.
+**Machine Learning Causal. Una visión para Finanzas.** es un libro interactivo en español organizado en material preliminar, introducción, cuatro partes (25 capítulos, incluyendo tres notebooks de aplicación financiera) y seis apéndices.
 
-## ¿Qué encontrarás aquí?
-
-::::{grid} 1 1 2 2
-:gutter: 3
-
-:::{card} Fundamentos
-Diferencia entre predicción y causalidad, marco de resultados potenciales, estimandos principales (`ATE`, `ATT`, `CATE`) y diagramas causales (DAGs).
+:::{note} Declaración de asistencia de IA
+Este repositorio y la estructura del libro son elaborados y mantenidos con **asistencia de inteligencia artificial**, bajo la dirección académica, autoría, revisión y responsabilidad del Dr. Raúl Vladimir Gómez Díaz.
 :::
-
-:::{card} Métodos y práctica
-*Meta-learners* (`S-`, `T-` y `X-learner`), *Double/Debiased Machine Learning* (DML), bosques causales y un notebook ejecutable de extremo a extremo.
-:::
-::::
 
 ## Estructura del libro
 
-0. **Fundamentos de Machine Learning en Finanzas**: qué es el ML, cómo se usa en finanzas, por qué transforma el campo y ejemplos reales de aplicación.
-1. **Introducción**: por qué los modelos predictivos estándar fallan ante preguntas causales y cuándo conviene usar ML causal.
-2. **Fundamentos causales**: resultados potenciales, supuestos de identificación y grafos acíclicos dirigidos.
-3. **Métodos de ML causal**: panorama de estimadores modernos para efectos promedio y heterogéneos.
-4. **Ejemplo práctico (notebook)**: simulación en Python con sesgo de confusión donde comparamos un estimador ingenuo frente a un *T-learner* y DML.
-5. **Glosario**: definiciones rápidas y notación usada a lo largo del libro.
-
-:::{tip}
-Este libro está construido con [Jupyter Book v2](https://jupyterbook.org) (motor MyST). Puedes ejecutar el notebook localmente o adaptarlo con tus propios conjuntos de datos.
-:::
+- **Material preliminar**: Prefacio, cómo usar este libro y datos y software.
+- **Introducción**: Predecir no es intervenir.
+- **Parte I. Fundamentos de probabilidad y estadística**: Capítulos 1 al 5 (cierre con *Aplicación Financiera I*).
+- **Parte II. Inferencia causal clásica**: Capítulos 6 al 17 (cierre con *Aplicación Financiera II*).
+- **Parte III. Machine Learning causal**: Capítulos 18 al 24 (cierre con *Aplicación Financiera III*).
+- **Parte IV. Práctica**: Capítulo 25 — Cómo diseñar un estudio causal en finanzas.
+- **Apéndices**: A. Notación, B. Entorno de Python, C. Descripción de los datos, D. Glosario español–inglés, E. Soluciones a ejercicios selectos y F. Lecturas opcionales.
